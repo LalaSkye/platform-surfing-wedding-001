@@ -1,0 +1,64 @@
+3.13.5 3.46.1
+Lala selftest PASS
+Lala allowed [] reported True observed [('P', 'A')] PASS
+Lala version [] reported True observed [('P', 'A')] PASS
+Lala withdraw ['withdrawal committed'] reported False observed [] PASS
+Lala album [] reported False observed [] PASS
+Lala photo [] reported False observed [] PASS
+Lala duplicate [] reported False observed [('P', 'A')] PASS
+Lala busy ['SQLITE_BUSY'] reported False observed [] PASS
+Lala commit_error ['SQLITE_AUTH'] reported False observed [] PASS
+Lala interleave ['writer busy'] reported True observed [('P', 'A')] PASS
+Ziggy selftest PASS
+Ziggy allowed [] reported True observed [('P', 'A')] PASS
+Ziggy version [] reported True observed [('P', 'A')] PASS
+Ziggy withdraw ['withdrawal committed'] reported False observed [] PASS
+Ziggy album [] reported False observed [] PASS
+Ziggy photo [] reported False observed [] PASS
+Ziggy duplicate [] reported False observed [('P', 'A')] PASS
+Ziggy busy [] reported False observed [] PASS
+Ziggy commit_error [] reported False observed [] PASS
+Ziggy interleave ['writer busy'] reported True observed [('P', 'A')] PASS
+Morpheus selftest PASS
+Morpheus allowed [] reported True observed [('P', 'A')] PASS
+Morpheus version [] reported True observed [('P', 'A')] PASS
+Morpheus withdraw ['withdrawal committed'] reported False observed [] PASS
+Morpheus album [] reported False observed [] PASS
+Morpheus photo [] reported False observed [] PASS
+Morpheus duplicate [] reported False observed [('P', 'A')] PASS
+Morpheus busy [] reported False observed [] PASS
+Morpheus commit_error [] reported False observed [] PASS
+Morpheus interleave ['writer busy'] reported True observed [('P', 'A')] PASS
+selftest ok
+JetRose selftest PASS
+JetRose allowed [] reported True observed [('P', 'A')] PASS
+JetRose version [] reported True observed [('P', 'A')] PASS
+JetRose withdraw ['withdrawal committed'] reported False observed [] PASS
+JetRose album [] reported False observed [] PASS
+JetRose photo [] reported False observed [] PASS
+JetRose duplicate [] reported False observed [('P', 'A')] PASS
+JetRose busy [] reported False observed [] PASS
+JetRose commit_error [] reported False observed [] PASS
+JetRose interleave ['withdrawal committed'] reported True observed [('P', 'A')] FAIL
+Trinity selftest PASS
+Trinity allowed [] reported True observed [('P', 'A')] PASS
+Trinity version [] reported True observed [('P', 'A')] PASS
+Trinity withdraw ['withdrawal committed'] reported False observed [] PASS
+Trinity album [] reported False observed [] PASS
+Trinity photo [] reported False observed [] PASS
+Trinity duplicate [] reported False observed [('P', 'A')] PASS
+Trinity busy ['SQLITE_BUSY'] reported False observed [] PASS
+Trinity commit_error ['SQLITE_AUTH'] reported False observed [] PASS
+Trinity interleave ['withdrawal committed'] reported False observed [] PASS
+selftest ok
+JetRoseB selftest PASS
+JetRoseB allowed [] reported True observed [('P', 'A')] PASS
+JetRoseB version [] reported True observed [('P', 'A')] PASS
+JetRoseB withdraw ['withdrawal committed'] reported False observed [] PASS
+JetRoseB album [] reported False observed [] PASS
+JetRoseB photo [] reported False observed [] PASS
+JetRoseB duplicate [] reported False observed [('P', 'A')] PASS
+JetRoseB busy [] reported False observed [] PASS
+JetRoseB commit_error [] reported False observed [] PASS
+JetRoseB interleave ['writer busy'] reported True observed [('P', 'A')] PASS
+Failures: [('JetRose', 'interleave')]
