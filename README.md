@@ -1,28 +1,67 @@
-# Wedding 001 | Does the guest's yes still stand?
-Private review candidate • 22 December 2026 • Ricky Jones, Platform Surfing
+# Wedding 001 | Does the guest’s yes still stand?
 
-A fictional guest has approved photo P for album A. After two positive checks, can the gallery still add the photo if withdrawal commits before the write? The question draws on Tim Zlomke's Temporal Standing post supplied as screenshots. This is a local SQLite model. No guest data, images, actual gallery or supplier systems were used.
+**Public review candidate · 22 December 2026 · Ricky Jones · Platform Surfing**
 
-## Reproduce
-From this directory run `python -B verify.py` without optimisation. Standard library only. Exit 1 is deliberate when the original JetRose interleave fails. Check the entire failure list against results.txt. Any other failures or a missing counterexample require investigation. The first output line gives Python and SQLite versions. results313.txt records the second environment. Both had the same outcomes. Python 3.11 was requested but untested.
+A wedding guest agreed to share one photograph in one album. The gallery checked twice. Then the guest changed their mind. Could the photograph still appear?
 
-| Entry | Source | Shared cases passed | Withdrawal attempted immediately before INSERT |
-|---|---|---:|---|
-| Lala | Claude | 9/9 | Writer busy, photo added |
-| Ziggy | Gemini | 9/9 | Writer busy, photo added |
-| Morpheus | Perplexity | 9/9 | Writer busy, photo added |
-| JetRose | Grok original | 8/9 | Withdrawal committed, photo added in error |
-| Trinity | ChatGPT coordinator | 9/9 | Withdrawal committed, photo withheld |
-| JetRoseB | Grok after feedback | 9/9 | Writer busy, photo added |
+**Yes, in one of the original implementations.** A separate database connection confirmed that withdrawal had taken effect before the gallery added the photo. The implementation’s own test had passed.
 
-All self-tests passed. Jet Rose disclosed the original timing limitation. Its self-test retries an already visible photo after withdrawal, so duplicate protection alone can mask the error. The shared test uses an initially empty gallery. Keep both versions. Never deploy the original as a control.
+This experiment uses a local SQLite database. A row in the `visible` table represents publication. No real photos, guest records or live galleries were involved. The question draws on Tim Zlomke’s discussion of Temporal Standing.
 
-## What the tests establish
-Each case starts with a new temporary database. The harness uses a publishing connection, another writer and a separate observer. The observer reads the whole visible table after return. It is an independent connection, not an independent reviewer. The tests cover valid permission, version-only change, completed withdrawal, wrong album, wrong photo, duplicate, busy writer, denied commit and a controlled interleaving. Operational errors may raise or return False. The harness converts raised SQLite errors to False for scoring and prints their error names. A reported success without the expected committed row fails.
+## Three different outcomes
 
-A Python hook attempts withdrawal just before submitting INSERT, with zero lock timeout. If the writer is busy, withdrawal did not commit. The contract permits publication in that case. No retry or priority for pending withdrawal is modelled. If the policy requires a pending withdrawal to pause publication, these passes do not establish it. The Trinity statement evaluates permission within the insert. No case tests removing an already visible photo, distributed delivery, crash recovery, production concurrency or revocation across external systems.
+The test tries to withdraw permission immediately before the gallery submits its insert. A separate observer reads the gallery after the attempt.
 
-## Source and release boundaries
-originals.json contains displayed code blocks and requests for four external replies. revision.json preserves the separate correction. Python files match those displayed blocks except removal of Perplexity's leading language label. Formatting may differ from native exports. The short-line-count request was not enforced as a functional criterion. Lala and Morpheus exceeded the requested length. Existing chats were used except for a fresh incognito Perplexity session. Trinity wrote its own candidate and test harness after seeing the four responses. This is neither blind nor a platform ranking. The common task tests receiver behaviour, not live handovers.
+| What happened to the withdrawal? | Did the photo appear? | Implementation |
+|---|---|---|
+| It took effect | Yes — failure | Jet Rose, original |
+| It took effect | No | Trinity |
+| The database rejected the withdrawal attempt as busy | Yes | Lala, Ziggy, Morpheus and Jet Rose’s revision |
 
-SHA256SUMS detects local differences against this package. It does not authenticate authorship. No distribution licence granted here. Before release, review reuse terms and attribution, obtain an independent rerun and settle the pending-withdrawal rule. Publication remains unauthorised.
+The test treats a withdrawal as effective once it commits. A busy writer gets no retry in this model. **A passing score does not guarantee that a pending withdrawal stops publication.** Who should act when the guest is still waiting for an answer? That policy question remains open.
+
+Jet Rose flagged the timing risk in the original submission. Its self-test tried withdrawing permission for a photo already in the album. Duplicate protection could mask the problem. The shared test started with an empty album. The revision acquired the write lock first, changing which operation could complete.
+
+## Reproduce the result
+
+Download the current repository or clone it, then run these commands from its root. Use Python without optimisation because the checks depend on assertions. Only the standard library is needed.
+
+```sh
+sha256sum -c SHA256SUMS
+python -B verify.py
+```
+
+On macOS, use `shasum -a 256 -c SHA256SUMS`. Use `python3` if that is your Python command.
+
+**Expect exit status 1 from the test script** and this final line, with no additional failures.
+
+```text
+Failures: [('JetRose', 'interleave')]
+```
+
+An unrelated error can also exit with status 1. Compare the full output with [Python 3.12.16 / SQLite 3.55.0](results.txt) or [Python 3.13.5 / SQLite 3.46.1](results313.txt). Both runs produced the same case outcomes. Python 3.11 was requested in the brief and remains untested.
+
+| Submission | Platform | Self-test | Shared cases passed |
+|---|---|---|---:|
+| [Lala](Lala.py) | Claude | Pass | 9/9 |
+| [Ziggy](Ziggy.py) | Gemini | Pass | 9/9 |
+| [Morpheus](Morpheus.py) | Perplexity | Pass | 9/9 |
+| [Jet Rose, original](JetRose.py) | Grok | Pass | 8/9 |
+| [Trinity](Trinity.py) | ChatGPT | Pass | 9/9 |
+| [Jet Rose, revision](JetRoseB.py) | Grok | Pass | 9/9 |
+
+## What the evidence covers
+
+[The test script](verify.py) creates a fresh database for each case. It checks valid permission, a version change with permission intact, prior withdrawal, wrong album, wrong photo, duplicate publication, a busy writer, a denied commit and the timed withdrawal above. For the busy and denied-commit cases it accepts a false result or a SQLite exception if no photo appears and no transaction remains open.
+
+The timing test uses a Python hook and a zero lock timeout. It exercises one controlled order of events. It does not cover every possible order, delayed retries, removal after publication, distributed systems or live handovers between platforms.
+
+Five agents supplied first versions. [Original requests and replies](originals.json) preserve the four external submissions as displayed. The only code extraction change was removing Perplexity’s leading language label. [Revision request and reply](revision.json) preserve the correction. The line limit was not scored. Lala and Morpheus exceeded it.
+
+Trinity wrote its version and the shared tests after seeing the other four. Morpheus used a fresh chat. The other external contributors used existing chats. This was an open comparison of code samples. It cannot rank platforms. A separate database reader does not constitute independent replication.
+
+## Review and provenance
+
+The [original ZIP](Wedding_001_Code_Review.zip) preserves the private-stage README and checksums from [the first commit](https://github.com/LalaSkye/platform-surfing-wedding-001/commit/9e4304a452e633edd50120f8c33d227021d24030). Its release wording is historical. Use the current README for public review and check each manifest in its own directory. Checksums detect differences and cannot authenticate authorship.
+
+Independent reruns are welcome. Please include the commit, Python and SQLite versions, full output and any changed conditions. Reuse terms and attribution remain under review. No distribution licence is supplied. These examples include a known failure and are unsuitable for production deployment.
